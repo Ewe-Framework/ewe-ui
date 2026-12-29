@@ -238,6 +238,9 @@ function createContextMenu(host,{onClose,onLook,onBack,onSelect,onEditing}) {
 
     let offsets=[]
     function open(page,options={},refresh=false){
+        const anchor=options.anchor
+        host.classList.toggle('anchored',!!anchor)
+        host.style.left=host.style.top=''
         if(!refresh)offsets=[]
         else if(current())offsets[current().page.depth]=items.scrollTop
         if(Number.isInteger(page.depth)&&page.depth>=0&&page.depth<256)offsets.length=page.depth+1
@@ -251,6 +254,11 @@ function createContextMenu(host,{onClose,onLook,onBack,onSelect,onEditing}) {
         host.hidden=false
         stack.length=0
         push(page,{scroll:offsets[page.depth]||0})
+        if(anchor){
+            const x=anchor.x*innerWidth,y=anchor.y*innerHeight
+            host.style.left=Math.max(8,Math.min(x,innerWidth-host.offsetWidth-8))+'px'
+            host.style.top=Math.max(8,Math.min(y,innerHeight-host.offsetHeight-8))+'px'
+        }
     }
 
     function hide(){
@@ -284,7 +292,12 @@ function createContextMenu(host,{onClose,onLook,onBack,onSelect,onEditing}) {
         if (document.pointerLockElement) document.exitPointerLock()
     }
     document.addEventListener('mousedown',event=>{
-        if (event.button!==2 || host.hidden || drag) return
+        if (host.hidden || drag) return
+        if(host.classList.contains('anchored')){
+            if(!host.contains(event.target))onClose(false)
+            return
+        }
+        if (event.button!==2) return
         event.preventDefault()
         document.activeElement?.blur()
         drag={x:event.clientX,y:event.clientY,dx:0,dy:0,frame:0}

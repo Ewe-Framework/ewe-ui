@@ -59,7 +59,7 @@ local function open(kind,data,owner,live)
     end
     current=task
     if focus then SetNuiFocus(true,true) end
-    if kind=='context' then SetNuiFocusKeepInput(true) end
+    if kind=='context' then SetNuiFocusKeepInput(not data.anchor) end
     if kind=='context' or kind=='input' or kind=='alert' or kind=='composer' then
         CreateThread(function()
             while current==task do

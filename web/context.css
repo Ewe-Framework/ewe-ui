@@ -8,6 +8,14 @@
     max-height:88vh;overflow:hidden;display:flex;flex-direction:column
 }
 :where(#menu) header,:where(#menu) footer,:where(#menu) button{display:flex;align-items:center;gap:10px}
+#menu.anchored{right:auto;width:min(260px,94vw);border-radius:10px}
+#menu.anchored header{padding:10px 12px;gap:9px}
+#menu.anchored h1{font-size:15px;margin:0}
+#menu.anchored #badge{padding:7px;font-size:17px}
+#menu.anchored #items{padding:6px;gap:2px}
+#menu.anchored #items button{height:36px;background:transparent}
+#menu.anchored #items button:hover:enabled{background:var(--tint)}
+#menu.anchored footer{display:none}
 :where(#menu) header{padding:19px 18px;gap:13px;border-bottom:1px solid var(--line)}
 :where(#menu) header div{min-width:0}
 :where(#menu) h1,:where(#menu) small,:where(#menu) .name{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}

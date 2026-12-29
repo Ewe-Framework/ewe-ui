@@ -170,6 +170,22 @@ function dialog(d,kind){
     if(kind==='alert')icon(panel,'dialog')
     el('h2',d.title,panel)
     if(d.message)el('p',d.message,panel)
+    if(Array.isArray(d.details)&&d.details.length){
+        const list=el('dl','',panel,'dialogDetails')
+        for(const detail of d.details){
+            el('dt',detail.label,list)
+            const value=el('dd',detail.value,list)
+            if(Number.isFinite(detail.percent)){
+                const meter=el('meter','',value)
+                meter.max=100
+                meter.value=detail.percent
+                meter.low=20
+                meter.high=45
+                meter.optimum=100
+                value.prepend(meter)
+            }
+        }
+    }
     const form=el('form','',panel)
     const inputs=[]
     let row
@@ -215,9 +231,11 @@ function dialog(d,kind){
         inputs.push(node)
     }
     const actions=el('footer','',form)
-    const cancel=el('button',d.cancel||'Cancel',actions)
-    cancel.type='button'
-    cancel.onclick=()=>finish(false)
+    if(d.cancel!==false){
+        const cancel=el('button',d.cancel||'Cancel',actions)
+        cancel.type='button'
+        cancel.onclick=()=>finish(false)
+    }
     const submit=el('button',d.confirm||'Confirm',actions,'primary')
     submit.disabled=!!form.querySelector('[role=combobox]:invalid')
     form.onsubmit=e=>{e.preventDefault();finish(kind==='alert'||inputs.map(i=>i.type==='checkbox'?i.checked:i.type==='number'?i.valueAsNumber:i.value))}

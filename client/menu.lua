@@ -63,6 +63,7 @@ function EweContext.prepare(menu, actions)
         return row
     end
     local page = build(menu)
+    page.anchor = menu.anchor
     page.depth,page.hasBack,page.accent=menu.depth,menu.onBack~=nil,menu.accent
     page.labels = menu.labels
     return page
