@@ -1,0 +1,92 @@
+#menu[hidden],#menu [hidden]{display:none!important}
+#menu{
+    --ink:#f7f7fb;--tint:color-mix(in srgb,var(--accent) 18%,transparent);
+    --highlight:color-mix(in srgb,var(--accent) 56%,white);
+    font:15px Inter,sans-serif;color:var(--ink);
+    color-scheme:dark;position:absolute;right:3vw;top:6vh;width:min(395px,94vw);
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 20px 64px #0005;
+    max-height:88vh;overflow:hidden;display:flex;flex-direction:column
+}
+:where(#menu) header,:where(#menu) footer,:where(#menu) button{display:flex;align-items:center;gap:10px}
+:where(#menu) header{padding:19px 18px;gap:13px;border-bottom:1px solid var(--line)}
+:where(#menu) header div{min-width:0}
+:where(#menu) h1,:where(#menu) small,:where(#menu) .name{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+:where(#menu) h1{font-size:20px;font-weight:660;letter-spacing:-.035em;margin:3px 0 0}
+:where(#menu) small{display:block;color:var(--secondary);font-size:12px}
+:where(#menu) i{display:block;width:auto;height:auto;background:transparent;font:19px Lucide;color:var(--highlight)}
+#badge,#back{padding:11px;background:var(--tint);border-radius:10px;font-size:22px}
+#close{margin-left:auto;background:transparent;padding:7px}
+#close i,#items .arrow{color:var(--secondary);font-size:16px}
+#items{overflow:auto;padding:12px;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+:is(#items,.ewe-scroll)::-webkit-scrollbar{width:10px}
+:is(#items,.ewe-scroll)::-webkit-scrollbar-button{display:none}
+:is(#items,.ewe-scroll)::-webkit-scrollbar-track{background:transparent;margin:12px 0}
+:is(#items,.ewe-scroll)::-webkit-scrollbar-thumb{min-height:32px;border:2px solid transparent;border-radius:10px;
+    background:#555561;background-clip:padding-box}
+:is(#items,.ewe-scroll)::-webkit-scrollbar-thumb:hover{background-color:var(--accent)}
+:is(#items,.ewe-scroll)::-webkit-scrollbar-thumb:active{background-color:var(--highlight)}
+:where(#menu) button{font:inherit;font-size:14px;color:inherit;border:1px solid transparent;border-radius:8px;
+    min-width:0;background:var(--raised);padding:0 13px;height:46px}
+:where(#menu) button{cursor:pointer;font-weight:530;text-align:left;flex-shrink:0}
+:where(#menu) button:disabled{opacity:.42;cursor:default}
+:where(#menu) button:focus{outline:none}
+#items button:hover:enabled{background:var(--tint);border-color:var(--accent)}
+#items button:hover:enabled .arrow{color:var(--highlight)}
+:where(#menu) button>small{max-width:45%}
+:where(#menu) button>.arrow,:where(#menu) button>small{margin-left:auto;flex-shrink:0}
+:where(#menu) button>small+.arrow{margin-left:0}
+#items>small{padding:9px 5px}
+:where(#menu) footer{margin:0;justify-content:flex-end;gap:6px;border-top:1px solid var(--line);padding:12px 18px;color:var(--secondary);font-size:12px}
+#look{margin-right:auto}
+:where(#menu) kbd{display:block;width:auto;height:auto;font:12px Inter;color:var(--ink);background:var(--raised);padding:3px 6px;border-radius:4px}
+
+:where(#menu) small.enabled{color:#54dfa5}
+:where(#menu) small.disabled{color:#ff7985}
+.looking,.looking *{cursor:none!important}
+.looking #menu{pointer-events:none}
+#items>button:has(.name small){height:auto;min-height:46px;padding-block:9px}
+#items .name small{white-space:pre-line;overflow-wrap:anywhere;margin-top:4px;line-height:1.4;font-weight:400}
+
+.chip{width:22px;height:22px;border-radius:5px;border:1px solid #ffffff30;flex:none;
+    background:linear-gradient(135deg,transparent 46%,var(--secondary) 47% 53%,transparent 54%)}
+#items .colourRow .chip{margin-left:auto}
+#items .colourRow>small{margin:0;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+#items .colourRow>.arrow{margin:0}
+#items .colourRow:has(>.arrow){padding-right:14px;gap:6px}
+#items .colourRow:has(>.arrow)>i:first-child+.name{margin-left:4px}
+#items .stepper.inactive{opacity:.42}
+#items .stepper.inactive button{opacity:1}
+#items .stepper:has(.name small){height:auto;min-height:46px;padding-block:9px}
+.stepper{display:flex;align-items:center;gap:5px;height:46px;padding:0 8px 0 13px;
+    border:1px solid transparent;border-radius:8px;background:var(--raised);font-size:14px;font-weight:530}
+.stepper>.name{margin:0 auto 0 5px}
+.stepper button{height:30px;width:28px;padding:0;justify-content:center;background:transparent;border-radius:6px}
+.stepper button i{font-size:16px;color:var(--ink)}
+.stepper button:first-of-type i{transform:rotate(180deg)}
+.stepper input{margin:0;padding:0;width:56px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel);
+    font:inherit;font-variant-numeric:tabular-nums;text-align:center;color:var(--ink);outline:none;user-select:text}
+.stepper input:focus{border-color:var(--accent)}
+.stepper input:invalid{border-color:#ff7985}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{appearance:none;margin:0}
+.stepper input.wide{width:82px}
+
+.grid{display:grid;gap:6px;padding:4px}
+
+.grid.symbols{grid-template-columns:repeat(8,minmax(0,1fr));margin-bottom:8px}
+.grid button{height:auto;padding:0;aspect-ratio:1;border-radius:6px;justify-content:center;background:var(--swatch,var(--raised));border:1px solid #ffffff20}
+.grid button[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.grid button:hover{outline:2px solid white;outline-offset:1px}
+.paintCaption{display:flex;justify-content:space-between;font-size:13px;padding:6px;color:var(--secondary)}
+.choiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.choiceGrid button{padding:0 10px;font-size:13px;gap:8px}
+.choiceGrid [aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
+.choiceGrid .tick{margin-left:auto;font-size:16px}
+
+#items .swatches button:hover:enabled{background:var(--swatch)}
+.grid button[aria-pressed=true]{outline:1px solid #fff;outline-offset:0}
+
+#items>.record{white-space:pre-line;overflow-wrap:anywhere;line-height:1.5;border-bottom:1px solid var(--line)}
+#items .choiceGrid button.iconOnly{justify-content:center}
+#items .choiceGrid button.iconOnly .tick{display:none}
+#items .choiceGrid button.iconOnly[aria-pressed=true]{background:var(--tint)}
+#items .choiceGrid .chip{width:18px;height:18px}

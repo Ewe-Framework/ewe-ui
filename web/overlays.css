@@ -1,0 +1,92 @@
+/* Non-interactive overlays remain visible when the menu gives up focus. */
+#positionPanel,#announcements,#composer{
+    --ink:#f7f7fb;--bar:#101014;--highlight:color-mix(in srgb,var(--accent) 56%,white);
+    --tint:color-mix(in srgb,var(--accent) 18%,transparent);
+    font:15px Inter,sans-serif;color:var(--ink)
+}
+#positionPanel,#announcements{position:absolute;pointer-events:none}
+#positionPanel i,#composer button i,.broadcast>i{display:block;width:auto;height:auto;background:transparent;font:19px Lucide;color:var(--highlight)}
+#composer button,#composer footer{display:flex;align-items:center;gap:10px;margin:0}
+#composer button{font:530 14px Inter;color:inherit;border:1px solid transparent;border-radius:8px;
+    min-width:0;background:var(--raised);padding:0 13px;height:46px;cursor:pointer}
+#composer button:disabled{opacity:.42;cursor:default}
+#composer footer{justify-content:flex-end;border-top:1px solid var(--line)}
+#composer footer button{flex:none}
+#composer .symbols button{height:auto;padding:0;border-color:#ffffff20}
+#composer #announcementMessage i{display:inline;background:none;width:auto;height:auto}
+
+#positionPanel,#announcements .broadcast{border:1px solid #ffffff18;box-shadow:0 8px 28px #0004;background:#15151bf2;border-radius:12px}
+#positionPanel{left:2.5vw;top:19vh;padding:9px 15px;min-width:200px;font-variant-numeric:tabular-nums}
+#positionPanel div{display:flex;align-items:center;gap:9px;min-height:26px}
+#positionPanel b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--highlight)}
+#positionPanel output{margin-left:auto;font-weight:560;font-size:14px}
+#positionPanel div:last-child{margin-top:6px;border-top:1px solid var(--line);padding-top:8px;padding-bottom:2px}
+#positionPanel i{font-size:16px}
+#positionPanel div:nth-child(2),#positionPanel div:nth-child(3){padding-left:25px}
+
+#announcements{top:4vh;left:50%;transform:translateX(-50%);width:min(540px,80vw);display:grid;gap:10px}
+.broadcast{--tone:#ac98ff;position:relative;overflow:hidden;padding:16px;display:flex;align-items:flex-start;gap:14px;background:var(--bar);border-radius:9px}
+.broadcast.warning{--tone:#ffc267}
+.broadcast.success{--tone:#51e3b2}
+.broadcast.error{--tone:#ff737c}
+.broadcast>i{display:grid;place-items:center;width:42px;height:22px;line-height:1;border-radius:6px;flex:none;color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,transparent);font-size:23px}
+.broadcastTitle{line-height:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.broadcast>div{min-width:0;overflow-wrap:anywhere}
+.broadcast p{margin:5px 0 0;line-height:1.45;font-size:15px;overflow-wrap:anywhere;color:#e4e3eb;white-space:pre-wrap}
+#announcements .broadcast{
+    animation:announcementIn 260ms ease-out both,announcementOut 220ms ease-in calc(var(--duration) - 220ms) forwards
+}
+@keyframes announcementIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes announcementOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-8px)}}
+#announcements .broadcast:after{content:'';position:absolute;inset:auto 0 0;height:2px;background:var(--tone);transform-origin:left;animation:countdown var(--duration) linear forwards}
+@keyframes countdown{to{transform:scaleX(0)}}
+#composer{width:min(460px,94vw);max-height:90vh;padding:0;overflow:hidden;
+    color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 20px 64px #0005}
+#composer[open]{display:flex;flex-direction:column}
+#composer::backdrop{background:#0003}
+#composer h2{margin:0;padding:20px;border-bottom:1px solid var(--line);font-size:18px;letter-spacing:-.03em}
+.composeBody{overflow:auto;padding:18px 20px}
+#composer label,#composer legend{font-size:13px;font-weight:600;color:var(--secondary);padding:0}
+#composer label{margin:0;display:flex;justify-content:space-between}
+#composer label span{font-size:12px;font-weight:500}
+#composer label .disabled{color:#ff7985}
+.announcementSettings{display:grid;grid-template-columns:minmax(0,1fr) 142px;gap:12px}
+.announcementSettings input,.messageBox{display:block;width:100%;margin-top:7px;color:inherit;
+    font:14px/1.45 Inter,sans-serif;background:var(--raised);border-radius:8px;border:1px solid var(--line)}
+.announcementSettings input{padding:10px 12px;user-select:text;margin-bottom:14px;color-scheme:dark}
+#announcementDuration:invalid{border-color:#ff7985}
+#announcementTitle::placeholder{color:var(--secondary)}
+.announcementSettings input:focus,.messageBox:focus-within{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+#announcementMessage{height:90px;overflow:auto;user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;
+    outline:none;cursor:text;padding:9px 12px}
+#announcementMessage i{font:inherit;font-style:italic;color:inherit}
+.formatBar{display:flex;gap:4px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.formatBar button{width:30px;height:28px;padding:0;border-radius:5px}
+.formatBar button:first-child{font-weight:800}
+.formatBar button:nth-child(2){font-style:italic}
+.formatBar button:nth-child(3){text-decoration:underline}
+.formatBar button:nth-child(4){text-decoration:line-through}
+.formatBar button[aria-pressed=true]{background:var(--tint);color:var(--highlight);border-color:var(--accent)}
+#composer fieldset{padding:0;border:0;margin:16px 0;min-width:0}
+#composer legend{margin-bottom:7px}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#composer button{font-size:13px;justify-content:center}
+.levels button,#composer footer button{height:37px}
+.levels button{padding:0 5px}
+#composer button:hover:enabled,.levels button[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+#composer button:focus-visible{outline:2px solid var(--highlight);outline-offset:1px}
+#composer .symbols{margin:0}
+#composer .symbols i{color:inherit}
+#composer .broadcast p:empty{display:none}
+#composer footer{padding:14px 20px;gap:12px;color:var(--ink)}
+#composer .broadcastButton{background:var(--accent);color:white}
+#composer .broadcastButton:hover:enabled{background:var(--accent);filter:brightness(1.12)}
+#composer .broadcastButton i{color:white}
+
+@media(max-width:1480px){
+    body:has(#menu:not([hidden])) #announcements{left:calc(50vw - 85px);width:min(475px,calc(94vw - 660px))}
+}
+@media(max-width:1050px){
+    body:has(#menu:not([hidden])) #announcements{left:2vw;transform:none;width:calc(94vw - 400px)}
+    body:has(#menu:not([hidden])) #positionPanel{top:36vh}
+}
