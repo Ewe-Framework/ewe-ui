@@ -166,6 +166,69 @@ function searchableField(form,label,field,index){
     return {focus:()=>input.focus(),get value(){return selected?.value??(input.value ? matches[0]?.value : '')}}
 }
 
+function permissionEditor(form,fields,t){
+    panel.classList.add('permissions')
+    const inputs=[]
+    function group(parent,field,options){
+        const row=el('div','',parent,'permissionRow')
+        el('strong',field.label,row)
+        const choices=el('div','',row,'segments')
+        choices.setAttribute('role','radiogroup')
+        choices.setAttribute('aria-label',field.label)
+        const radios=options.map(option=>{
+            const label=el('label','',choices)
+            const radio=el('input','',label)
+            radio.type='radio'
+            radio.name='choice'+inputs.length
+            radio.value=option.value
+            radio.checked=option.value===field.value
+            el('span',option.label,label)
+            return radio
+        })
+        const current=()=>radios.find(r=>r.checked)
+        inputs.push({focus:()=>current()?.focus(),get value(){return current()?.value}})
+        return row
+    }
+    const [role,...permissions]=fields
+    const roles=group(form,role,role.options)
+    roles.classList.add('roleRow')
+    if(!permissions.length)return inputs
+
+    const toolbar=el('div','',form,'permissionSearch')
+    const search=el('input','',toolbar)
+    search.type='search'
+    search.placeholder=t.search
+    search.setAttribute('aria-label',t.search)
+    search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
+    const count=el('output','',toolbar)
+    const list=el('div','',form,'permissionList')
+    const rows=permissions.map(field=>{
+        const row=group(list,field,[{value:'inherit',label:t.inherit},
+            {value:'true',label:t.allow},{value:'false',label:t.deny}])
+        const inherited=row.querySelector('span')
+        const update=()=>{
+            const allowed=field.defaults[inputs[0].value]
+            inherited.textContent=t.inherit+' ('+(allowed?t.allow:t.deny)+')'
+        }
+        roles.addEventListener('change',update)
+        update()
+        return row
+    })
+    const empty=el('p',t.empty,list)
+    search.oninput=()=>{
+        const query=search.value.trim().toLowerCase()
+        let visible=0
+        rows.forEach((row,i)=>{
+            row.hidden=!permissions[i].label.toLowerCase().includes(query)
+            if(!row.hidden)visible++
+        })
+        empty.hidden=visible>0
+        count.value=visible+' / '+rows.length
+        list.scrollTop=0
+    }
+    search.oninput()
+    return inputs
+}
 function dialog(d,kind){
     if(kind==='alert')icon(panel,'dialog')
     el('h2',d.title,panel)
@@ -187,9 +250,9 @@ function dialog(d,kind){
         }
     }
     const form=el('form','',panel)
-    const inputs=[]
+    const inputs=d.permissionEditor?permissionEditor(form,d.fields,d.permissionEditor):[]
     let row
-    for(const f of d.fields||[]){
+    for(const f of d.permissionEditor?[]:d.fields||[]){
         if(!f.row)row=null
         else if(row?.dataset.row!==f.row){
             row=el('div','',form,'fieldRow')
