@@ -26,8 +26,9 @@ function notify(d,theme,id){
     el('p',d.message,body)
     setTimeout(()=>card.remove(),duration)
 }
-let active,frame,keyAction
+let active,frame,keyAction,openChoices
 function close(){
+    openChoices?.hide()
     document.getElementById('composer')?.close()
     contextMenu.hide()
     cancelAnimationFrame(frame)
@@ -57,43 +58,85 @@ const contextMenu=createContextMenu(document.getElementById('menu'),{
         method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:active,...delta})
     })
 })
-function searchableField(form,label,field,index){
-    const input=el('input','',label)
-    input.type='text'
-    input.autocomplete='off'
-    input.placeholder=field.placeholder||''
-    input.required=!!field.required
+// Both kinds of combobox share the same list. Mount it outside the scrollable
+// dialog so expanding a field never moves the dialog or clips the options.
+function updateSubmit(form){
+    const submit=form.querySelector('.primary')
+    if(submit)submit.disabled=!!form.querySelector('[role=combobox]:invalid,[role=combobox][aria-invalid=true]:enabled')
+}
+function choiceField(form,label,field,index,parent){
+    const search=!!field.searchable
+    const custom=search&&field.allowCustom===true
+    const input=el(search?'input':'button','',label,search?'':'choiceTrigger')
+    input.type=search?'text':'button'
     input.setAttribute('role','combobox')
-    input.setAttribute('aria-autocomplete','list')
-    label.classList.add('searchable')
-    const list=el('div','',form,'choices')
+    input.setAttribute('aria-label',field.label)
+    input.setAttribute('aria-haspopup','listbox')
+    input.setAttribute('aria-required',String(!!field.required))
+    if(search){
+        input.autocomplete='off'
+        if(custom){
+            if(field.pattern)input.pattern=field.pattern
+            if(field.maxLength)input.maxLength=field.maxLength
+        }
+        input.placeholder=field.placeholder||''
+        input.required=!!field.required
+        input.setAttribute('aria-autocomplete','list')
+        label.classList.add('searchable')
+    }
+    const text=search?null:el('span','',input)
+    const list=document.createElement('div')
+    list.className='choices'
     list.id='choices-'+index
     list.setAttribute('role','listbox')
+    list.setAttribute('aria-label',field.label)
     input.setAttribute('aria-controls',list.id)
     const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
-    const options=Array.from(field.options||[],item=>{
-        const name=String(item.label??item),value=String(item.value??item)
-        return {name,value,search:normal(name+' '+value)}
-    }).sort((a,b)=>a.name.localeCompare(b.name)||a.value.localeCompare(b.value))
-    let selected=options.find(o=>o.value===field.value),matches=[],cursor=-1
-    const display=o=>field.showValueOnly?o.value:o.name===o.value?o.name:o.name+' ('+o.value+')'
-    if(selected)input.value=display(selected)
-
-    function expand(open){
-        list.hidden=!open
-        input.setAttribute('aria-expanded',String(open))
-        if(!open)input.removeAttribute('aria-activedescendant')
+    let options,selected,matches=[],cursor=-1
+    const display=o=>custom||field.showValueOnly?o.value:!search||field.showLabelOnly||o.name===o.value?o.name:o.name+' ('+o.value+')'
+    function position(){
+        const box=input.getBoundingClientRect()
+        const below=innerHeight-box.bottom-15,above=box.top-15
+        const up=below<Math.min(200,list.scrollHeight+2)&&above>below
+        list.style.left=box.left+'px'
+        list.style.width=box.width+'px'
+        list.style.maxHeight=Math.max(0,Math.min(200,innerHeight*.32,up?above:below))+'px'
+        list.style.top=up?'auto':box.bottom+7+'px'
+        list.style.bottom=up?innerHeight-box.top+7+'px':'auto'
+    }
+    function hide(){
+        if(openChoices?.input===input)openChoices=null
+        list.remove()
+        input.setAttribute('aria-expanded','false')
+        input.removeAttribute('aria-activedescendant')
     }
     function validate(message){
-        input.setCustomValidity(message)
-        const submit=form.querySelector('.primary')
-        if(submit)submit.disabled=!!form.querySelector('[role=combobox]:invalid')
+        if(search)input.setCustomValidity(custom?'':message)
+        else input.setAttribute('aria-invalid',String(!!field.required&&!input.value))
+        updateSubmit(form)
     }
-    function choose(option){
+    function choose(option,notify=true){
         selected=option
-        input.value=display(option)
+        if(search)input.value=option?display(option):''
+        else{
+            input.value=option?.value??''
+            text.textContent=option?display(option):field.placeholder||'Select an option'
+            input.title=text.textContent
+        }
+        hide()
         validate('')
-        expand(false)
+        if(notify)input.dispatchEvent(new Event('change',{bubbles:true}))
+    }
+    function fill(initial){
+        const source=field.optionsByValue?.[parent?.value]??field.options??[]
+        options=Array.from(source,item=>{
+            const name=String(item.label??item),value=String(item.value??item)
+            return {name,value,search:normal(name+' '+value+' '+(item.keywords||''))}
+        })
+        if(search)options.sort((a,b)=>a.name.localeCompare(b.name)||a.value.localeCompare(b.value))
+        const current=initial&&field.value!=null?options.find(o=>o.value===String(field.value)):null
+        choose(current||(search?null:options[0]),!initial)
+        if(initial&&custom&&!current&&field.value!=null)input.value=field.value
     }
     function append(){
         const end=Math.min(matches.length,list.children.length+60)
@@ -103,7 +146,7 @@ function searchableField(form,label,field,index){
             row.id=list.id+'-'+i
             row.setAttribute('role','option')
             el('span',field.showValueOnly?option.value:option.name,row)
-            if(!field.showValueOnly && option.name!==option.value)el('small',option.value,row)
+            if(search&&!field.showValueOnly&&!field.showLabelOnly&&option.name!==option.value)el('small',option.value,row)
             row.onclick=()=>choose(option)
         }
     }
@@ -111,33 +154,38 @@ function searchableField(form,label,field,index){
         list.children[cursor]?.setAttribute('aria-selected','false')
         cursor=i
         if(i<0)return
-        while(i>=list.children.length && i<matches.length)append()
+        while(i>=list.children.length&&i<matches.length)append()
         const row=list.children[i]
         row.setAttribute('aria-selected','true')
         input.setAttribute('aria-activedescendant',row.id)
-        row.scrollIntoView({block:'nearest'})
+        if(row.offsetTop<list.scrollTop)list.scrollTop=row.offsetTop
+        else if(row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)
+            list.scrollTop=row.offsetTop+row.offsetHeight-list.clientHeight
     }
     function filter(){
-        const query=selected?'':normal(input.value)
-        if(query.length < (field.minSearch||0)){
+        const query=selected||!search?'':normal(input.value)
+        if(query.length<(field.minSearch||0)){
             matches=[]
             cursor=-1
-            list.replaceChildren()
-            expand(false)
-            validate(!selected && input.value ? field.invalid||'Select an option.' : '')
+            hide()
+            validate(!selected&&input.value?field.invalid||'Select an option.':'')
             return
         }
         const terms=query.split(/\s+/)
         matches=query?options.filter(o=>terms.every(t=>o.search.includes(t))):options
-        const exact=query && matches.find(o=>normal(o.value)===query)
+        const exact=query&&matches.find(o=>normal(o.value)===query)
         if(exact)matches=[exact,...matches.filter(o=>o!==exact)]
-        validate(!selected && !exact && (input.value||field.required)
-            ? field.invalid||'Select an option.' : '')
+        validate(!selected&&!exact&&(input.value||field.required)?field.invalid||'Select an option.':'')
+        openChoices?.hide()
+        if(custom&&!matches.length)return
         list.replaceChildren()
-        expand(true)
         cursor=-1
         append()
         if(!matches.length)el('p',field.empty||'No results.',list)
+        document.body.append(list)
+        openChoices={input,hide,position}
+        input.setAttribute('aria-expanded','true')
+        position()
         list.scrollTop=0
         highlight(selected?matches.indexOf(selected):matches.length?0:-1)
     }
@@ -145,26 +193,50 @@ function searchableField(form,label,field,index){
         if(list.scrollTop+list.clientHeight>=list.scrollHeight-40)append()
     }
     list.onmousedown=e=>e.preventDefault()
-    input.onfocus=()=>input.select()
-    input.onclick=()=>{if(list.hidden){filter();input.select()}}
-    input.oninput=()=>{selected=null;filter()}
+    input.onblur=hide
+    input.onclick=()=>{
+        if(list.isConnected&&!search)return hide()
+        input.focus()
+        filter()
+        if(search)input.select()
+    }
+    if(search){
+        input.onfocus=()=>input.select()
+        input.oninput=()=>{selected=null;filter()}
+    }
+    let typed='',lastKey=0
     input.onkeydown=e=>{
-        if(e.key==='Escape'&&!list.hidden){
+        const open=list.isConnected
+        if(e.key==='Escape'&&open){
             e.stopPropagation()
             e.preventDefault()
-            expand(false)
+            hide()
         }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
             e.preventDefault()
-            if(list.hidden)filter()
+            if(!open)filter()
             else if(matches.length)highlight(Math.max(0,Math.min(matches.length-1,cursor+(e.key==='ArrowDown'?1:-1))))
-        }else if(e.key==='Enter'&&!list.hidden&&cursor>=0){
+        }else if(open&&(e.key==='Enter'||(!search&&e.key===' '))){
             e.preventDefault()
-            choose(matches[cursor])
+            if(cursor>=0)choose(matches[cursor])
+        }else if(!search&&open&&(e.key==='Home'||e.key==='End')&&matches.length){
+            e.preventDefault()
+            highlight(e.key==='Home'?0:matches.length-1)
+        }else if(!search&&e.key.length===1&&e.key!==' '&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+            e.preventDefault()
+            typed=(e.timeStamp-lastKey<700?typed:'')+normal(e.key)
+            lastKey=e.timeStamp
+            const i=options.findIndex(o=>normal(o.name).startsWith(typed))
+            if(i>=0)open?highlight(i):choose(options[i])
         }
     }
-    expand(false)
-    return {focus:()=>input.focus(),get value(){return selected?.value??(input.value ? matches[0]?.value : '')}}
+    fill(true)
+    if(parent&&field.optionsByValue)parent.addEventListener('change',()=>fill(false))
+    if(!search){input.resetChoice=()=>choose(options[0],false);return input}
+    return {focus:()=>input.focus(),addEventListener:(...args)=>input.addEventListener(...args),
+        get value(){return custom?input.value:selected?.value??(input.value?matches[0]?.value:'')}}
 }
+panel.addEventListener('scroll',()=>openChoices?.hide())
+window.addEventListener('resize',()=>openChoices?.position())
 
 function permissionEditor(form,fields,t){
     panel.classList.add('permissions')
@@ -229,8 +301,7 @@ function permissionEditor(form,fields,t){
     search.oninput()
     return inputs
 }
-function dialog(d,kind){
-    if(kind==='alert')icon(panel,'dialog')
+function dialogHeading(d){
     el('h2',d.title,panel)
     if(d.message)el('p',d.message,panel)
     if(Array.isArray(d.details)&&d.details.length){
@@ -249,6 +320,10 @@ function dialog(d,kind){
             }
         }
     }
+}
+function dialog(d,kind){
+    if(kind==='alert')icon(panel,'dialog')
+    dialogHeading(d)
     const form=el('form','',panel)
     const inputs=d.permissionEditor?permissionEditor(form,d.fields,d.permissionEditor):[]
     let row
@@ -265,30 +340,32 @@ function dialog(d,kind){
         const label=el('label','',row||form,f.type==='checkbox'?'check':'')
         const caption=el('span',f.label,label)
         if(f.required)el('b',' *',caption,'required')
-        if(f.searchable){
-            inputs.push(searchableField(row||form,label,f,inputs.length))
-            continue
-        }
-        const node=el(f.options?'select':'input','',label)
-        if(f.options){
-            const fill=options=>{
-                node.replaceChildren()
-                for(const item of options){
-                    const option=el('option',item.label??item,node)
-                    option.value=item.value??item
-                }
+        let node
+        if(f.options||f.searchable){
+            node=choiceField(form,label,f,inputs.length,inputs[f.dependsOn-1])
+        }else{
+            node=el('input','',label)
+            node.type=f.type||'text'
+            if(node.type==='checkbox')node.checked=f.checked??f.value===true
+            for(const k of ['required','min','max','placeholder','value','step','maxLength','pattern','inputMode']){
+                if(f[k]!=null)node[k]=f[k]
             }
-            // A dependent select follows an earlier field and resets to its first choice.
-            const parent=inputs[f.dependsOn-1]
-            if(parent && f.optionsByValue){
-                const update=()=>fill(f.optionsByValue[parent.value]??f.options)
-                parent.addEventListener('change',update)
-                update()
-            }else fill(f.options)
-        }else node.type=f.type||'text'
-        if(node.type==='checkbox')node.checked=f.checked??f.value===true
-        for(const k of ['required','min','max','placeholder','value','step','maxLength','pattern']){
-            if(f[k]!=null)node[k]=f[k]
+        }
+        if(f.visibleWhen){
+            const parent=inputs[f.visibleWhen.field-1]
+            const update=()=>{node.disabled=label.hidden=parent.value!==f.visibleWhen.value;updateSubmit(form)}
+            parent.addEventListener('change',update)
+            update()
+        }
+        if(Array.isArray(f.presets)&&f.presets.length){
+            const picker=choiceField(form,form,{label:f.presetLabel,
+                options:[{label:f.presetLabel,value:''},...f.presets]},'preset-'+inputs.length)
+            picker.onchange=()=>{
+                if(!picker.value)return
+                node.value=picker.value
+                node.focus()
+            }
+            node.addEventListener('input',()=>picker.resetChoice())
         }
         if(node.type==='date')datePicker(label,node,inputs.length)
         inputs.push(node)
@@ -300,15 +377,19 @@ function dialog(d,kind){
         cancel.onclick=()=>finish(false)
     }
     const submit=el('button',d.confirm||'Confirm',actions,'primary')
-    submit.disabled=!!form.querySelector('[role=combobox]:invalid')
+    updateSubmit(form)
     form.onsubmit=e=>{e.preventDefault();finish(kind==='alert'||inputs.map(i=>i.type==='checkbox'?i.checked:i.type==='number'?i.valueAsNumber:i.value))}
     inputs[0]?.focus()
 }
 function menu(d,kind){
-    el('h2',d.title||'Menu',panel)
+    if(kind==='list'&&d.centered){
+        panel.className='input centeredMenu'
+        dialogHeading(d)
+    }else el('h2',d.title||'Menu',panel)
     const items=d.items||[]
     for(const [index,v] of items.entries()){
         const btn=el('button','',panel,kind==='radial'?'':'option')
+        btn.disabled=v.disabled===true
         const text=el('span',v.label,btn)
         if(v.description)el('small',v.description,text)
         if(kind==='radial'){
@@ -325,7 +406,7 @@ function menu(d,kind){
         }
         btn.onclick=()=>finish(kind==='list'?{id:v.id,value:v.values?.[choice]}:v.id)
     }
-    if(kind!=='radial')el('button','Close',el('footer','',panel)).onclick=()=>finish(false)
+    if(kind!=='radial')el('button',d.cancel||'Close',el('footer','',panel)).onclick=()=>finish(false)
 }
 function timed(d,kind,theme){
     const skill=kind==='skill',circle=kind==='circle'

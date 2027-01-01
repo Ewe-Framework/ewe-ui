@@ -15,6 +15,7 @@ function EweContext.prepare(menu, actions)
         }
         if item.type=='text' then
             row.mode='text'
+            row.centerVertically=item.centerVertically
             return row
         end
         if item.items and item.type~='grid' and item.type~='palette' then

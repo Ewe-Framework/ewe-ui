@@ -96,7 +96,16 @@ input,select,.option{background:var(--raised);color-scheme:dark}
 .searchable:before{left:14px;bottom:16px;width:10px;height:10px;border:1.7px solid;border-radius:50%}
 .searchable:after{left:24px;bottom:14px;width:6px;height:2px;border-radius:2px;background:currentColor;transform:rotate(45deg)}
 .searchable:focus-within:before,.searchable:focus-within:after{color:color-mix(in srgb,var(--accent) 65%,white)}
-.choices{margin-top:7px;max-height:min(200px,32vh);overflow-y:auto;overscroll-behavior:contain;
+.input .choiceTrigger{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    width:100%;min-width:0;height:43px;margin-top:6px;padding:0 12px;border-radius:8px;
+    background:var(--raised);color:#f7f7fb;font-size:14px;text-align:left}
+.choiceTrigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.choiceTrigger:after{content:'';flex:0 0 16px;height:16px;background:currentColor;color:var(--secondary);
+    clip-path:polygon(16% 35%,24% 27%,50% 53%,76% 27%,84% 35%,50% 69%);transition:transform .14s}
+.choiceTrigger[aria-expanded=true]:after{transform:rotate(180deg);color:color-mix(in srgb,var(--accent) 65%,white)}
+.choiceTrigger:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.choices{position:fixed;z-index:5;max-height:min(200px,32vh);overflow-y:auto;overscroll-behavior:contain;
+    box-shadow:0 10px 26px #0006;
     background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px;color-scheme:dark}
 .choices::-webkit-scrollbar{width:8px}
 .choices::-webkit-scrollbar-track{background:transparent}
@@ -172,3 +181,7 @@ input,select,.option{display:block;width:100%;margin-top:.45rem;text-align:left}
 .calendar button[aria-pressed=true]:enabled{background:var(--accent);color:white}
 .calendar button:disabled{opacity:.36;cursor:default}
 .calendar button:focus-visible,.calendarToggle:focus-visible{outline:1px solid #c7baff}
+
+.centeredMenu .option{padding:11px 14px;border-radius:8px;overflow-wrap:anywhere}
+.centeredMenu .option:disabled{cursor:default;background:transparent;color:var(--secondary);border-color:var(--line)}
+.input label[hidden]{display:none}

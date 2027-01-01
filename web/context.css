@@ -94,6 +94,11 @@
 .grid button[aria-pressed=true]{outline:1px solid #fff;outline-offset:0}
 
 #items>.record{white-space:pre-line;overflow-wrap:anywhere;line-height:1.5;border-bottom:1px solid var(--line)}
+#items:has(>.record.middle:first-child){padding-top:0}
+#items>.record.middle{display:flex;align-items:center;min-height:46px}
+#items>.recordCard{display:grid;gap:6px;padding:13px 14px;border:1px solid var(--line);border-radius:9px;background:var(--raised);font-size:14px;line-height:1.45;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+#items>.recordCard strong{color:var(--highlight);font-size:13px}
+#items>.recordCard small{white-space:pre-line}
 #items .choiceGrid button.iconOnly{justify-content:center}
 #items .choiceGrid button.iconOnly .tick{display:none}
 #items .choiceGrid button.iconOnly[aria-pressed=true]{background:var(--tint)}

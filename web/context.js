@@ -185,7 +185,12 @@ function createContextMenu(host,{onClose,onLook,onBack,onSelect,onEditing}) {
         if(isGrid(page))selectionGrid(page)
         else for(const item of Array.isArray(page.items)?page.items:[]){
             if(item.mode==='text'){
-                node('small',items,item.label,'record')
+                if(item.title){
+                    const card=node('article',items,null,'recordCard')
+                    node('strong',card,item.title)
+                    node('div',card,item.label)
+                    if(item.description)node('small',card,item.description)
+                }else node('small',items,item.label,item.centerVertically?'record middle':'record')
                 continue
             }
             if(isGrid(item)){
